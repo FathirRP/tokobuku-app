@@ -4,146 +4,247 @@
 @section('page-title', 'Tambah Buku Baru')
 
 @section('content')
-<div class="max-w-3xl">
-    <div class="bg-white rounded-lg shadow p-6">
-        <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data">
+<!-- Header with Back Button -->
+<div class="flex items-center gap-4 mb-8">
+    <a href="{{ route('admin.books.index') }}" class="group inline-flex items-center gap-2 px-4 py-2 bg-white text-gray-700 rounded-xl shadow-md hover:shadow-lg border border-gray-200 transition-all duration-300">
+        <i class="fas fa-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+        <span class="font-medium">Kembali</span>
+    </a>
+</div>
+
+<div class="max-w-4xl">
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+        <!-- Form Header -->
+        <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-purple-50">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fas fa-book-medical text-white text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Tambah Buku Baru</h3>
+                    <p class="text-sm text-gray-500">Lengkapi informasi buku untuk ditambahkan ke katalog</p>
+                </div>
+            </div>
+        </div>
+
+        <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data" class="p-6">
             @csrf
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                    <label for="title" class="block text-sm font-medium text-gray-700 mb-2">Judul Buku *</label>
-                    <input type="text" name="title" id="title" value="{{ old('title') }}" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('title') border-red-500 @enderror">
-                    @error('title')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
+            <!-- Section: Informasi Dasar -->
+            <div class="mb-8">
+                <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-info-circle text-blue-600"></i>
+                    </span>
+                    Informasi Dasar
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="title" class="block text-sm font-semibold text-gray-700 mb-2">Judul Buku *</label>
+                        <input type="text" name="title" id="title" value="{{ old('title') }}" required
+                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('title') border-red-500 @enderror"
+                            placeholder="Masukkan judul buku">
+                        @error('title')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
 
-                <div>
-                    <label for="category_id" class="block text-sm font-medium text-gray-700 mb-2">Kategori *</label>
-                    <select name="category_id" id="category_id" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('category_id') border-red-500 @enderror">
-                        <option value="">Pilih Kategori</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('category_id')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    <div>
+                        <label for="category_id" class="block text-sm font-semibold text-gray-700 mb-2">Kategori *</label>
+                        <select name="category_id" id="category_id" required
+                            class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('category_id') border-red-500 @enderror">
+                            <option value="">Pilih Kategori</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('category_id')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="mb-6">
-                <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi *</label>
+            <div class="mb-8">
+                <label for="description" class="block text-sm font-semibold text-gray-700 mb-2">Deskripsi *</label>
                 <textarea name="description" id="description" rows="4" required
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('description') border-red-500 @enderror">{{ old('description') }}</textarea>
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('description') border-red-500 @enderror"
+                    placeholder="Tuliskan deskripsi lengkap tentang buku ini...">{{ old('description') }}</textarea>
                 @error('description')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Author -->
-            <div class="mb-6">
-                <label for="author" class="block text-sm font-medium text-gray-700 mb-2">Penulis</label>
-                <input type="text" name="author" id="author" value="{{ old('author') }}"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('author') border-red-500 @enderror"
-                    placeholder="Nama penulis buku">
-                @error('author')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+            <!-- Section: Detail Buku -->
+            <div class="mb-8">
+                <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-feather-alt text-emerald-600"></i>
+                    </span>
+                    Detail Buku
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="author" class="block text-sm font-semibold text-gray-700 mb-2">Penulis</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <i class="fas fa-user-edit"></i>
+                            </span>
+                            <input type="text" name="author" id="author" value="{{ old('author') }}"
+                                class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('author') border-red-500 @enderror"
+                                placeholder="Nama penulis buku">
+                        </div>
+                        @error('author')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="publisher" class="block text-sm font-semibold text-gray-700 mb-2">Penerbit</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <i class="fas fa-building"></i>
+                            </span>
+                            <input type="text" name="publisher" id="publisher" value="{{ old('publisher') }}"
+                                class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('publisher') border-red-500 @enderror"
+                                placeholder="Nama penerbit">
+                        </div>
+                        @error('publisher')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
             </div>
 
-            <!-- Publisher -->
-            <div class="mb-6">
-                <label for="publisher" class="block text-sm font-medium text-gray-700 mb-2">Penerbit</label>
-                <input type="text" name="publisher" id="publisher" value="{{ old('publisher') }}"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('publisher') border-red-500 @enderror"
-                    placeholder="Nama penerbit">
-                @error('publisher')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <!-- Publication Year -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <div>
-                    <label for="publication_year" class="block text-sm font-medium text-gray-700 mb-2">Tahun Terbit</label>
-                    <input type="number" name="publication_year" id="publication_year" value="{{ old('publication_year') }}"
-                        min="1900" max="{{ date('Y') + 1 }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('publication_year') border-red-500 @enderror"
-                        placeholder="2024">
+                    <label for="publication_year" class="block text-sm font-semibold text-gray-700 mb-2">Tahun Terbit</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-calendar"></i>
+                        </span>
+                        <input type="number" name="publication_year" id="publication_year" value="{{ old('publication_year') }}"
+                            min="1900" max="{{ date('Y') + 1 }}"
+                            class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('publication_year') border-red-500 @enderror"
+                            placeholder="2024">
+                    </div>
                     @error('publication_year')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- Pages -->
                 <div>
-                    <label for="pages" class="block text-sm font-medium text-gray-700 mb-2">Jumlah Halaman</label>
-                    <input type="number" name="pages" id="pages" value="{{ old('pages') }}" min="1"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('pages') border-red-500 @enderror"
-                        placeholder="250">
+                    <label for="pages" class="block text-sm font-semibold text-gray-700 mb-2">Jumlah Halaman</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-file-alt"></i>
+                        </span>
+                        <input type="number" name="pages" id="pages" value="{{ old('pages') }}" min="1"
+                            class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('pages') border-red-500 @enderror"
+                            placeholder="250">
+                    </div>
                     @error('pages')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
                     @enderror
                 </div>
 
-                <!-- ISBN -->
                 <div>
-                    <label for="isbn" class="block text-sm font-medium text-gray-700 mb-2">ISBN</label>
-                    <input type="text" name="isbn" id="isbn" value="{{ old('isbn') }}" maxlength="20"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('isbn') border-red-500 @enderror"
-                        placeholder="978-3-16-148410-0">
+                    <label for="isbn" class="block text-sm font-semibold text-gray-700 mb-2">ISBN</label>
+                    <div class="relative">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                            <i class="fas fa-barcode"></i>
+                        </span>
+                        <input type="text" name="isbn" id="isbn" value="{{ old('isbn') }}" maxlength="20"
+                            class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('isbn') border-red-500 @enderror"
+                            placeholder="978-3-16-148410-0">
+                    </div>
                     @error('isbn')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div>
-                    <label for="price" class="block text-sm font-medium text-gray-700 mb-2">Harga (Rp) *</label>
-                    <input type="number" name="price" id="price" value="{{ old('price') }}" required min="0"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('price') border-red-500 @enderror">
-                    @error('price')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
+            <!-- Section: Harga & Stok -->
+            <div class="mb-8">
+                <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-tags text-amber-600"></i>
+                    </span>
+                    Harga & Stok
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="price" class="block text-sm font-semibold text-gray-700 mb-2">Harga (Rp) *</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-semibold">Rp</span>
+                            <input type="number" name="price" id="price" value="{{ old('price') }}" required min="0"
+                                class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('price') border-red-500 @enderror"
+                                placeholder="0">
+                        </div>
+                        @error('price')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
 
-                <div>
-                    <label for="stock" class="block text-sm font-medium text-gray-700 mb-2">Stok *</label>
-                    <input type="number" name="stock" id="stock" value="{{ old('stock') }}" required min="0"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('stock') border-red-500 @enderror">
-                    @error('stock')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
+                    <div>
+                        <label for="stock" class="block text-sm font-semibold text-gray-700 mb-2">Stok *</label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                                <i class="fas fa-box"></i>
+                            </span>
+                            <input type="number" name="stock" id="stock" value="{{ old('stock') }}" required min="0"
+                                class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500 transition-all bg-gray-50 @error('stock') border-red-500 @enderror"
+                                placeholder="0">
+                        </div>
+                        @error('stock')
+                            <p class="mt-2 text-sm text-red-600 flex items-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="mb-6">
-                <label for="image" class="block text-sm font-medium text-gray-700 mb-2">Gambar Buku</label>
-                <input type="file" name="image" id="image" accept="image/*"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 @error('image') border-red-500 @enderror"
-                    onchange="previewImage(event)">
-                @error('image')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-                <p class="mt-1 text-sm text-gray-500">Format: JPG, PNG, GIF. Maksimal 2MB</p>
-                
-                <div id="imagePreview" class="mt-4 hidden">
-                    <img src="" alt="Preview" class="w-48 h-64 object-cover rounded-lg border">
+            <!-- Section: Gambar -->
+            <div class="mb-8">
+                <h4 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-image text-purple-600"></i>
+                    </span>
+                    Gambar Buku
+                </h4>
+                <div class="border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-indigo-400 transition-colors bg-gray-50">
+                    <input type="file" name="image" id="image" accept="image/*"
+                        class="hidden"
+                        onchange="previewImage(event)">
+                    <label for="image" class="cursor-pointer">
+                        <div id="uploadIcon" class="mb-4">
+                            <div class="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-cloud-upload-alt text-3xl text-indigo-500"></i>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-1">Klik untuk upload gambar</p>
+                        <p class="text-sm text-gray-500">Format: JPG, PNG, GIF. Maksimal 2MB</p>
+                    </label>
+                    @error('image')
+                        <p class="mt-2 text-sm text-red-600 flex items-center justify-center gap-1"><i class="fas fa-exclamation-circle"></i> {{ $message }}</p>
+                    @enderror
+                    
+                    <div id="imagePreview" class="mt-4 hidden">
+                        <img src="" alt="Preview" class="w-48 h-64 object-cover rounded-xl border-2 border-indigo-200 mx-auto shadow-lg">
+                    </div>
                 </div>
             </div>
 
-            <div class="flex space-x-3">
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg">
-                    <i class="fas fa-save mr-2"></i> Simpan
+            <!-- Form Actions -->
+            <div class="flex items-center gap-4 pt-6 border-t border-gray-200">
+                <button type="submit" class="group inline-flex items-center gap-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-indigo-500/30 hover:shadow-xl transition-all duration-300 btn-shine">
+                    <i class="fas fa-save group-hover:scale-110 transition-transform"></i>
+                    <span>Simpan Buku</span>
                 </button>
-                <a href="{{ route('admin.books.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-6 py-2 rounded-lg">
-                    <i class="fas fa-times mr-2"></i> Batal
+                <a href="{{ route('admin.books.index') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition-all duration-300">
+                    <i class="fas fa-times"></i>
+                    <span>Batal</span>
                 </a>
             </div>
         </form>

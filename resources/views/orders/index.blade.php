@@ -1,11 +1,29 @@
 @extends('layouts.user')
 
-@section('title', 'My Orders')
+@section('title', 'Pesanan Saya')
 
 @section('content')
-<h1 class="page-title">
-    <i class="fas fa-box me-2"></i>My Orders
-</h1>
+<div class="orders-page-header">
+    <h1>Pesanan Saya</h1>
+    <p>Lacak status pesanan Anda</p>
+</div>
+
+<style>
+    .orders-page-header {
+        margin-bottom: 1.5rem;
+    }
+    .orders-page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0 0 0.25rem 0;
+    }
+    .orders-page-header p {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin: 0;
+    }
+</style>
 
 @if($orders->count() > 0)
     <!-- Orders List with Progress Bar -->
@@ -645,6 +663,10 @@
 
 /* ========== RESPONSIVE ========== */
 @media (max-width: 768px) {
+    .orders-container {
+        padding-bottom: 20px;
+    }
+    
     .header-content {
         flex-direction: column;
         align-items: flex-start;

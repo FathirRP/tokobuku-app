@@ -1,295 +1,246 @@
-@extends('layouts.user')
+@extends('layouts.app')
 
-@section('title', $book->title)
+@section('title', $book->title . ' - Litersmedia')
 
 @push('styles')
 <style>
-    .book-hero {
-        background: linear-gradient(135deg, var(--amber-50) 0%, #fff 50%, var(--amber-50) 100%);
-        border-radius: 24px;
-        overflow: hidden;
+    .book-detail-hero {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #fff 100%);
         position: relative;
+        overflow: hidden;
     }
     
-    .book-hero::before {
+    .book-detail-hero::before {
         content: '';
         position: absolute;
-        top: -50%;
-        right: -20%;
-        width: 60%;
-        height: 200%;
-        background: linear-gradient(135deg, transparent 0%, var(--amber-100) 50%, transparent 100%);
-        transform: rotate(-15deg);
-        opacity: 0.5;
+        top: -100px;
+        right: -100px;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(251, 191, 36, 0.2) 0%, transparent 70%);
+        border-radius: 50%;
     }
     
-    .book-image-wrapper {
-        position: relative;
-        perspective: 1000px;
+    .book-detail-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -150px;
+        left: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(217, 119, 6, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
     }
-    
-    .book-cover {
+
+    .book-3d-wrapper {
+        perspective: 1500px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .book-3d {
         position: relative;
         transform-style: preserve-3d;
-        transition: transform 0.5s ease;
-        box-shadow: 
-            0 25px 50px -12px rgba(0, 0, 0, 0.25),
-            0 0 0 1px rgba(0, 0, 0, 0.05);
-        border-radius: 8px;
-        overflow: hidden;
+        transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
     }
-    
-    .book-image-wrapper:hover .book-cover {
-        transform: rotateY(-10deg) rotateX(5deg);
+
+    .book-3d:hover {
+        transform: rotateY(-25deg) rotateX(5deg) translateZ(20px);
     }
-    
-    .book-cover img {
-        width: 100%;
-        height: 450px;
-        object-fit: cover;
-        display: block;
-    }
-    
-    .book-cover-placeholder {
-        width: 100%;
-        height: 450px;
-        background: linear-gradient(135deg, var(--amber-200) 0%, var(--amber-400) 100%);
-        display: flex;
-        align-items: center;
-        justify-content: center;
+
+    .book-3d-cover {
         position: relative;
+        width: 280px;
+        height: 400px;
+        border-radius: 0 12px 12px 0;
+        overflow: hidden;
+        box-shadow: 
+            0 30px 60px -20px rgba(0, 0, 0, 0.4),
+            0 0 40px rgba(217, 119, 6, 0.2),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+        transform-style: preserve-3d;
     }
-    
-    .book-cover-placeholder::after {
+
+    .book-3d-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .book-3d-cover::before {
         content: '';
         position: absolute;
-        top: 10%;
-        left: 10%;
-        right: 10%;
-        bottom: 10%;
-        border: 2px solid rgba(255,255,255,0.3);
-        border-radius: 4px;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 2;
     }
-    
-    .book-spine {
+
+    .book-3d-spine {
         position: absolute;
         left: 0;
         top: 0;
-        bottom: 0;
-        width: 20px;
-        background: linear-gradient(90deg, var(--amber-700) 0%, var(--amber-600) 50%, var(--amber-500) 100%);
-        transform: translateX(-100%) rotateY(90deg);
-        transform-origin: right center;
+        width: 40px;
+        height: 100%;
+        background: linear-gradient(90deg, #92400e 0%, #b45309 30%, #d97706 100%);
+        transform: rotateY(-90deg) translateX(-20px);
+        transform-origin: left center;
+        border-radius: 4px 0 0 4px;
     }
-    
-    .floating-badge {
-        position: absolute;
-        top: -10px;
-        right: -10px;
-        z-index: 10;
-        animation: float 3s ease-in-out infinite;
-    }
-    
-    @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-10px); }
-    }
-    
-    .price-tag {
-        background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-700) 100%);
-        color: white;
-        padding: 1rem 2rem;
-        border-radius: 16px;
-        display: inline-block;
-        position: relative;
-        box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.5);
-    }
-    
-    .price-tag::before {
+
+    .book-3d-spine::before {
         content: '';
         position: absolute;
-        top: -5px;
-        left: 20px;
-        width: 10px;
-        height: 10px;
-        background: var(--amber-400);
-        border-radius: 50%;
+        top: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 60%;
+        background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 50%, #fbbf24 100%);
+        border-radius: 2px;
     }
-    
-    .category-pill {
-        background: linear-gradient(135deg, var(--amber-100) 0%, var(--amber-200) 100%);
-        color: var(--amber-800);
-        padding: 0.5rem 1.25rem;
-        border-radius: 50px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        border: 1px solid var(--amber-300);
+
+    .book-3d-pages {
+        position: absolute;
+        right: 0;
+        top: 5px;
+        width: 30px;
+        height: calc(100% - 10px);
+        background: linear-gradient(90deg, #f5f5f4 0%, #e7e5e4 100%);
+        transform: rotateY(90deg) translateX(15px);
+        transform-origin: right center;
+        border-radius: 0 2px 2px 0;
     }
-    
-    .author-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.5rem 1rem 0.5rem 0.5rem;
-        background: white;
-        border-radius: 50px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+
+    .book-3d-pages::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 2px,
+            rgba(0,0,0,0.03) 2px,
+            rgba(0,0,0,0.03) 4px
+        );
     }
-    
-    .author-avatar {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, var(--amber-400), var(--amber-600));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 700;
-        font-size: 0.9rem;
+
+    .floating-badge-3d {
+        position: absolute;
+        top: -15px;
+        right: -15px;
+        z-index: 20;
+        animation: float-bounce 3s ease-in-out infinite;
     }
-    
-    .stock-indicator {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.75rem 1.25rem;
-        border-radius: 12px;
-        font-weight: 600;
+
+    @keyframes float-bounce {
+        0%, 100% { transform: translateY(0) rotate(-5deg); }
+        50% { transform: translateY(-15px) rotate(5deg); }
     }
-    
-    .stock-indicator.in-stock {
-        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-        color: #065f46;
-    }
-    
-    .stock-indicator.limited {
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-        color: #92400e;
-    }
-    
-    .stock-indicator.out-of-stock {
-        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-        color: #991b1b;
-    }
-    
-    .stock-pulse {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        animation: pulse 2s ease-in-out infinite;
-    }
-    
-    .stock-pulse.green { background: #10b981; }
-    .stock-pulse.yellow { background: #f59e0b; }
-    .stock-pulse.red { background: #ef4444; }
-    
-    @keyframes pulse {
-        0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.5; transform: scale(1.2); }
-    }
-    
-    .info-card {
-        background: white;
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-        border: 1px solid rgba(0,0,0,0.05);
-        transition: all 0.3s ease;
-    }
-    
-    .info-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
-    }
-    
-    .info-card .icon-wrapper {
-        width: 50px;
-        height: 50px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 1rem;
-    }
-    
-    .description-box {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border-radius: 20px;
-        padding: 2rem;
-        border-left: 4px solid var(--amber-500);
+
+    .price-display {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
         position: relative;
         overflow: hidden;
     }
-    
-    .description-box::before {
-        content: '"';
+
+    .price-display::before {
+        content: '';
         position: absolute;
-        top: 10px;
-        left: 20px;
-        font-size: 6rem;
-        color: var(--amber-200);
-        font-family: Georgia, serif;
-        line-height: 1;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+        animation: shine 3s ease-in-out infinite;
     }
-    
-    .description-text {
+
+    @keyframes shine {
+        0% { transform: translateX(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(217, 119, 6, 0.1);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         position: relative;
-        z-index: 1;
-        font-size: 1.05rem;
-        line-height: 1.8;
-        color: #475569;
+        overflow: hidden;
     }
-    
-    .qty-control {
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, #f59e0b, #d97706);
+        transform: scaleX(0);
+        transition: transform 0.4s ease;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(217, 119, 6, 0.15);
+    }
+
+    .feature-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .qty-selector {
         display: flex;
         align-items: center;
-        background: #f1f5f9;
+        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
         border-radius: 50px;
-        padding: 0.25rem;
+        padding: 6px;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06);
     }
-    
+
     .qty-btn {
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
         border-radius: 50%;
         border: none;
         background: white;
-        color: var(--amber-700);
-        font-size: 1.1rem;
+        color: #b45309;
+        font-size: 1.2rem;
         cursor: pointer;
         transition: all 0.3s ease;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
     }
-    
+
     .qty-btn:hover {
-        background: var(--amber-500);
+        background: linear-gradient(135deg, #f59e0b, #d97706);
         color: white;
         transform: scale(1.1);
+        box-shadow: 0 8px 20px rgba(217, 119, 6, 0.3);
     }
-    
+
     .qty-input {
-        width: 60px;
+        width: 70px;
         text-align: center;
         border: none;
         background: transparent;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--amber-800);
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #92400e;
     }
-    
+
     .qty-input:focus {
         outline: none;
     }
-    
-    .btn-cart-main {
-        background: linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 50%, var(--amber-700) 100%);
+
+    .btn-add-cart {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
         background-size: 200% 200%;
         color: white;
         border: none;
@@ -304,330 +255,476 @@
         box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.5);
         position: relative;
         overflow: hidden;
+        cursor: pointer;
     }
-    
-    .btn-cart-main::before {
+
+    .btn-add-cart::before {
         content: '';
         position: absolute;
         top: 0;
         left: -100%;
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-        transition: left 0.5s ease;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        transition: left 0.6s ease;
     }
-    
-    .btn-cart-main:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 20px 40px -15px rgba(217, 119, 6, 0.6);
+
+    .btn-add-cart:hover {
         background-position: 100% 0;
-        color: white;
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px -15px rgba(217, 119, 6, 0.6);
     }
-    
-    .btn-cart-main:hover::before {
+
+    .btn-add-cart:hover::before {
         left: 100%;
     }
-    
-    .btn-wishlist {
+
+    .btn-wishlist-fancy {
         width: 56px;
         height: 56px;
         border-radius: 50%;
-        border: 2px solid var(--amber-300);
+        border: 2px solid #fcd34d;
         background: white;
-        color: var(--amber-600);
+        color: #d97706;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.25rem;
-        transition: all 0.3s ease;
+        font-size: 1.3rem;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        cursor: pointer;
     }
-    
-    .btn-wishlist:hover {
-        background: var(--amber-500);
-        border-color: var(--amber-500);
+
+    .btn-wishlist-fancy:hover {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        border-color: #ef4444;
         color: white;
-        transform: scale(1.1);
+        transform: scale(1.15) rotate(-10deg);
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.3);
     }
-    
-    .back-link {
+
+    .synopsis-card {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-radius: 24px;
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    .synopsis-card::before {
+        content: '"';
+        position: absolute;
+        top: 10px;
+        left: 25px;
+        font-size: 8rem;
+        color: rgba(217, 119, 6, 0.1);
+        font-family: Georgia, serif;
+        line-height: 1;
+    }
+
+    .share-btn {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        font-size: 1.1rem;
+    }
+
+    .share-btn:hover {
+        transform: translateY(-5px) scale(1.1);
+    }
+
+    .share-btn.whatsapp {
+        background: linear-gradient(135deg, #25d366, #128c7e);
+        color: white;
+    }
+
+    .share-btn.facebook {
+        background: linear-gradient(135deg, #1877f2, #0d5ecc);
+        color: white;
+    }
+
+    .share-btn.twitter {
+        background: linear-gradient(135deg, #1da1f2, #0c85d0);
+        color: white;
+    }
+
+    .share-btn.copy {
+        background: linear-gradient(135deg, #64748b, #475569);
+        color: white;
+    }
+
+    .guarantee-badge {
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        color: var(--amber-700);
-        text-decoration: none;
-        font-weight: 600;
-        padding: 0.75rem 1.5rem;
+        padding: 0.5rem 1rem;
+        background: white;
         border-radius: 50px;
-        background: var(--amber-50);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    .guarantee-badge i {
+        color: #f59e0b;
+    }
+
+    .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 600;
+    }
+
+    .stock-badge.available {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+        color: #065f46;
+    }
+
+    .stock-badge.limited {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        color: #92400e;
+    }
+
+    .stock-badge.empty {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+    }
+
+    .stock-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1.5rem;
+        background: white;
+        color: #b45309;
+        border-radius: 50px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         transition: all 0.3s ease;
     }
-    
-    .back-link:hover {
-        background: var(--amber-100);
-        color: var(--amber-800);
+
+    .back-btn:hover {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
         transform: translateX(-5px);
+        color: #92400e;
     }
-    
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 1rem;
-    }
-    
+
     @media (max-width: 768px) {
-        .features-grid {
-            grid-template-columns: 1fr;
-        }
-        
-        .book-cover img, .book-cover-placeholder {
-            height: 350px;
+        .book-3d-cover {
+            width: 220px;
+            height: 320px;
         }
     }
 </style>
 @endpush
 
 @section('content')
-<!-- Back Link -->
-<a href="{{ route('books.index') }}" class="back-link mb-4">
-    <i class="fas fa-arrow-left"></i>
-    Kembali ke Katalog
-</a>
+<!-- Hero Section -->
+<section class="book-detail-hero py-12 relative">
+    <div class="container mx-auto px-4">
+        <!-- Back Button -->
+        <a href="{{ route('home') }}#catalog" class="back-btn mb-8">
+            <i class="fas fa-arrow-left"></i>
+            Kembali ke Katalog
+        </a>
 
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show mb-4 border-0 shadow-sm" role="alert" style="border-radius: 16px; border-left: 4px solid #10b981 !important;">
-        <div class="d-flex align-items-center">
-            <div class="me-3" style="width: 40px; height: 40px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                <i class="fas fa-check text-success"></i>
-            </div>
-            <div>
-                <strong>Berhasil!</strong><br>
-                <span class="text-muted">{{ session('success') }}</span>
-            </div>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-@endif
-
-<!-- Main Book Section -->
-<div class="book-hero p-4 p-lg-5 mb-4">
-    <div class="row g-4 g-lg-5 align-items-start position-relative">
-        <!-- Book Cover -->
-        <div class="col-lg-4">
-            <div class="book-image-wrapper">
-                <div class="book-cover">
-                    <div class="book-spine"></div>
-                    @if($book->image)
-                        <img src="{{ asset('storage/' . $book->image) }}" alt="{{ $book->title }}">
-                    @else
-                        <div class="book-cover-placeholder">
-                            <i class="fas fa-book-open fa-4x text-white opacity-75"></i>
-                        </div>
-                    @endif
+        @if(session('success'))
+            <div class="bg-gradient-to-r from-green-50 to-emerald-50 border-l-4 border-green-500 p-5 mb-8 rounded-2xl shadow-lg flex items-center gap-4 animate-fade-in">
+                <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-check text-white text-xl"></i>
                 </div>
-                
-                <!-- Floating Stock Badge -->
-                @if($book->stock <= 5 && $book->stock > 0)
-                    <div class="floating-badge">
-                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow">
-                            <i class="fas fa-fire me-1"></i> Stok Terbatas!
-                        </span>
-                    </div>
-                @elseif($book->stock == 0)
-                    <div class="floating-badge">
-                        <span class="badge bg-danger px-3 py-2 rounded-pill shadow">
-                            <i class="fas fa-times me-1"></i> Habis
-                        </span>
-                    </div>
-                @endif
+                <div>
+                    <p class="font-bold text-green-800">Berhasil!</p>
+                    <p class="text-green-600">{{ session('success') }}</p>
+                </div>
             </div>
-        </div>
+        @endif
 
-        <!-- Book Info -->
-        <div class="col-lg-8">
-            <!-- Category -->
-            <div class="mb-3">
-                <span class="category-pill">
+        <div class="grid lg:grid-cols-2 gap-12 items-start">
+            <!-- Book 3D Display -->
+            <div class="flex justify-center lg:sticky lg:top-8">
+                <div class="book-3d-wrapper">
+                    <div class="book-3d">
+                        <div class="book-3d-spine"></div>
+                        <div class="book-3d-cover">
+                            @if($book->image)
+                                <img src="{{ asset('storage/' . $book->image) }}" alt="{{ $book->title }}">
+                            @else
+                                <div class="w-full h-full bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center">
+                                    <i class="fas fa-book-open text-6xl text-white/80"></i>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="book-3d-pages"></div>
+                        
+                        <!-- Stock Badge -->
+                        @if($book->stock <= 5 && $book->stock > 0)
+                            <div class="floating-badge-3d">
+                                <span class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2">
+                                    <i class="fas fa-fire"></i> Stok Terbatas!
+                                </span>
+                            </div>
+                        @elseif($book->stock == 0)
+                            <div class="floating-badge-3d">
+                                <span class="bg-gradient-to-r from-red-500 to-red-700 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg flex items-center gap-2">
+                                    <i class="fas fa-times-circle"></i> Habis
+                                </span>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Info -->
+            <div class="space-y-6">
+                <!-- Category -->
+                <span class="inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-amber-100 to-amber-200 text-amber-800 rounded-full font-semibold text-sm border border-amber-300">
                     <i class="fas fa-bookmark"></i>
                     {{ $book->category->name ?? 'Uncategorized' }}
                 </span>
-            </div>
 
-            <!-- Title -->
-            <h1 class="display-5 fw-bold mb-3" style="color: var(--amber-900);">
-                {{ $book->title }}
-            </h1>
+                <!-- Title -->
+                <h1 class="text-4xl lg:text-5xl font-extrabold text-amber-900 leading-tight">
+                    {{ $book->title }}
+                </h1>
 
-            <!-- Author -->
-            <div class="mb-4">
-                <div class="author-badge">
-                    <div class="author-avatar">
+                <!-- Author -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
                         {{ strtoupper(substr($book->author, 0, 1)) }}
                     </div>
-                    <span class="text-muted">oleh <strong style="color: var(--amber-800);">{{ $book->author }}</strong></span>
+                    <div>
+                        <p class="text-sm text-gray-500">Ditulis oleh</p>
+                        <p class="font-bold text-amber-800 text-lg">{{ $book->author }}</p>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Price & Stock Row -->
-            <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
-                <div class="price-tag">
-                    <small class="d-block opacity-75" style="font-size: 0.75rem;">Harga</small>
-                    <span class="h3 mb-0 fw-bold">Rp {{ number_format($book->price, 0, ',', '.') }}</span>
+                <!-- Price & Stock -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="price-display text-white px-6 py-4 rounded-2xl shadow-xl">
+                        <p class="text-xs opacity-80 mb-1">Harga</p>
+                        <p class="text-3xl font-extrabold">Rp {{ number_format($book->price, 0, ',', '.') }}</p>
+                    </div>
+                    
+                    @if($book->stock > 10)
+                        <div class="stock-badge available">
+                            <span class="stock-dot bg-emerald-500"></span>
+                            <span>Tersedia {{ $book->stock }} buku</span>
+                        </div>
+                    @elseif($book->stock > 0)
+                        <div class="stock-badge limited">
+                            <span class="stock-dot bg-amber-500"></span>
+                            <span>Sisa {{ $book->stock }} buku</span>
+                        </div>
+                    @else
+                        <div class="stock-badge empty">
+                            <span class="stock-dot bg-red-500"></span>
+                            <span>Stok Habis</span>
+                        </div>
+                    @endif
                 </div>
-                
-                @if($book->stock > 10)
-                    <div class="stock-indicator in-stock">
-                        <span class="stock-pulse green"></span>
-                        <span>Tersedia {{ $book->stock }} buku</span>
-                    </div>
-                @elseif($book->stock > 0)
-                    <div class="stock-indicator limited">
-                        <span class="stock-pulse yellow"></span>
-                        <span>Sisa {{ $book->stock }} buku</span>
-                    </div>
+
+                <!-- Add to Cart -->
+                @if($book->stock > 0)
+                    @auth
+                        <form action="{{ route('cart.add', $book) }}" method="POST" class="space-y-4">
+                            @csrf
+                            <div class="flex flex-wrap items-center gap-4">
+                                <div class="qty-selector">
+                                    <button type="button" class="qty-btn" onclick="decrementQty()">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ $book->stock }}" class="qty-input" readonly>
+                                    <button type="button" class="qty-btn" onclick="incrementQty()">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                
+                                <button type="submit" class="btn-add-cart">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    Tambah ke Keranjang
+                                </button>
+                                
+                                <button type="button" class="btn-wishlist-fancy" title="Simpan ke Wishlist">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </form>
+                    @else
+                        <div class="bg-gradient-to-r from-amber-50 to-amber-100 rounded-2xl p-6 border border-amber-200">
+                            <p class="text-amber-800 mb-4 font-medium">
+                                <i class="fas fa-info-circle mr-2"></i>
+                                Silakan login untuk menambahkan buku ke keranjang
+                            </p>
+                            <div class="flex flex-wrap gap-3">
+                                <a href="{{ route('login') }}" class="btn-add-cart" style="text-decoration: none;">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                    Login untuk Membeli
+                                </a>
+                                <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-white text-amber-700 rounded-full font-semibold hover:bg-amber-50 transition shadow-md">
+                                    <i class="fas fa-user-plus"></i>
+                                    Daftar Akun
+                                </a>
+                            </div>
+                        </div>
+                    @endauth
                 @else
-                    <div class="stock-indicator out-of-stock">
-                        <span class="stock-pulse red"></span>
-                        <span>Stok Habis</span>
+                    <div class="bg-gradient-to-r from-red-50 to-red-100 rounded-2xl p-6 border border-red-200">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 bg-red-500 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-box-open text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-red-700 text-lg">Stok Tidak Tersedia</p>
+                                <p class="text-red-600">Hubungi kami untuk info ketersediaan buku ini</p>
+                            </div>
+                        </div>
                     </div>
                 @endif
-            </div>
 
-            <!-- Add to Cart Section -->
-            @if($book->stock > 0)
-                <form action="{{ route('cart.add', $book) }}" method="POST" class="mb-4">
-                    @csrf
-                    <div class="d-flex flex-wrap align-items-center gap-3">
-                        <div class="qty-control">
-                            <button type="button" class="qty-btn" onclick="decrementQty()">
-                                <i class="fas fa-minus"></i>
-                            </button>
-                            <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ $book->stock }}" class="qty-input">
-                            <button type="button" class="qty-btn" onclick="incrementQty()">
-                                <i class="fas fa-plus"></i>
-                            </button>
-                        </div>
-                        
-                        <button type="submit" class="btn-cart-main">
-                            <i class="fas fa-shopping-cart"></i>
-                            Tambah ke Keranjang
-                        </button>
-                        
-                        <button type="button" class="btn-wishlist" title="Simpan ke Wishlist">
-                            <i class="far fa-heart"></i>
-                        </button>
-                    </div>
-                </form>
-            @else
-                <div class="alert mb-4" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border: none; border-radius: 16px; padding: 1.25rem;">
-                    <div class="d-flex align-items-center gap-3">
-                        <div style="width: 50px; height: 50px; background: #ef4444; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-box-open text-white fa-lg"></i>
-                        </div>
-                        <div>
-                            <strong class="text-danger">Stok Tidak Tersedia</strong>
-                            <p class="mb-0 text-muted small">Hubungi kami untuk info ketersediaan buku ini</p>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            <!-- Quick Features -->
-            <div class="d-flex flex-wrap gap-3">
-                <div class="d-flex align-items-center gap-2 text-muted">
-                    <i class="fas fa-truck" style="color: var(--amber-500);"></i>
-                    <small>Pengiriman Cepat</small>
-                </div>
-                <div class="d-flex align-items-center gap-2 text-muted">
-                    <i class="fas fa-shield-alt" style="color: var(--amber-500);"></i>
-                    <small>Original 100%</small>
-                </div>
-                <div class="d-flex align-items-center gap-2 text-muted">
-                    <i class="fas fa-undo" style="color: var(--amber-500);"></i>
-                    <small>Garansi Pengembalian</small>
+                <!-- Guarantees -->
+                <div class="flex flex-wrap gap-3 pt-4">
+                    <span class="guarantee-badge">
+                        <i class="fas fa-truck"></i>
+                        Pengiriman Cepat
+                    </span>
+                    <span class="guarantee-badge">
+                        <i class="fas fa-shield-alt"></i>
+                        Original 100%
+                    </span>
+                    <span class="guarantee-badge">
+                        <i class="fas fa-undo-alt"></i>
+                        Garansi Return
+                    </span>
                 </div>
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Description Section -->
-<div class="description-box mb-4">
-    <h5 class="fw-bold mb-3" style="color: var(--amber-800);">
-        <i class="fas fa-align-left me-2"></i>Sinopsis
-    </h5>
-    <p class="description-text mb-0">
-        {{ $book->description ?: 'Belum ada deskripsi untuk buku ini.' }}
-    </p>
-</div>
+<!-- Synopsis Section -->
+<section class="py-12 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="synopsis-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-align-left text-white text-xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-amber-900">Sinopsis</h2>
+            </div>
+            <p class="text-gray-700 text-lg leading-relaxed relative z-10">
+                {{ $book->description ?: 'Belum ada deskripsi untuk buku ini. Silakan hubungi kami untuk informasi lebih lanjut tentang buku ini.' }}
+            </p>
+        </div>
+    </div>
+</section>
 
 <!-- Book Details Grid -->
-<h5 class="fw-bold mb-3" style="color: var(--amber-800);">
-    <i class="fas fa-info-circle me-2"></i>Informasi Buku
-</h5>
-<div class="features-grid mb-4">
-    <div class="info-card">
-        <div class="icon-wrapper" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe);">
-            <i class="fas fa-building text-primary"></i>
+<section class="py-12 bg-gradient-to-b from-white to-amber-50">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-info-circle text-white text-xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-amber-900">Informasi Buku</h2>
         </div>
-        <small class="text-muted d-block mb-1">Penerbit</small>
-        <strong>{{ $book->publisher ?? 'Tidak diketahui' }}</strong>
-    </div>
-    
-    <div class="info-card">
-        <div class="icon-wrapper" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
-            <i class="fas fa-calendar-alt text-success"></i>
+        
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="feature-card">
+                <div class="w-14 h-14 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-building text-blue-600 text-xl"></i>
+                </div>
+                <p class="text-sm text-gray-500 mb-1">Penerbit</p>
+                <p class="font-bold text-gray-800 text-lg">{{ $book->publisher ?? 'Tidak diketahui' }}</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="w-14 h-14 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-calendar-alt text-green-600 text-xl"></i>
+                </div>
+                <p class="text-sm text-gray-500 mb-1">Tahun Terbit</p>
+                <p class="font-bold text-gray-800 text-lg">{{ $book->publication_year ?? 'Tidak diketahui' }}</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="w-14 h-14 bg-gradient-to-br from-amber-100 to-amber-200 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-file-alt text-amber-600 text-xl"></i>
+                </div>
+                <p class="text-sm text-gray-500 mb-1">Jumlah Halaman</p>
+                <p class="font-bold text-gray-800 text-lg">{{ $book->pages ? $book->pages . ' halaman' : 'Tidak diketahui' }}</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl flex items-center justify-center mb-4">
+                    <i class="fas fa-barcode text-purple-600 text-xl"></i>
+                </div>
+                <p class="text-sm text-gray-500 mb-1">ISBN</p>
+                <p class="font-bold text-gray-800 text-lg">{{ $book->isbn ?? 'Tidak diketahui' }}</p>
+            </div>
         </div>
-        <small class="text-muted d-block mb-1">Tahun Terbit</small>
-        <strong>{{ $book->publication_year ?? 'Tidak diketahui' }}</strong>
     </div>
-    
-    <div class="info-card">
-        <div class="icon-wrapper" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
-            <i class="fas fa-file-alt" style="color: var(--amber-600);"></i>
-        </div>
-        <small class="text-muted d-block mb-1">Jumlah Halaman</small>
-        <strong>{{ $book->pages ? $book->pages . ' halaman' : 'Tidak diketahui' }}</strong>
-    </div>
-    
-    <div class="info-card">
-        <div class="icon-wrapper" style="background: linear-gradient(135deg, #f3e8ff, #e9d5ff);">
-            <i class="fas fa-barcode text-purple" style="color: #9333ea;"></i>
-        </div>
-        <small class="text-muted d-block mb-1">ISBN</small>
-        <strong>{{ $book->isbn ?? 'Tidak diketahui' }}</strong>
-    </div>
-</div>
+</section>
 
 <!-- Share Section -->
-<div class="card border-0 shadow-sm" style="border-radius: 16px;">
-    <div class="card-body py-3">
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div class="d-flex align-items-center gap-2">
-                <i class="fas fa-share-alt" style="color: var(--amber-600);"></i>
-                <span class="text-muted">Bagikan buku ini:</span>
-            </div>
-            <div class="d-flex gap-2">
-                <a href="https://wa.me/?text={{ urlencode($book->title . ' - ' . url()->current()) }}" target="_blank" class="btn btn-sm btn-outline-success rounded-circle" style="width: 40px; height: 40px;">
-                    <i class="fab fa-whatsapp"></i>
-                </a>
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-circle" style="width: 40px; height: 40px;">
-                    <i class="fab fa-facebook-f"></i>
-                </a>
-                <a href="https://twitter.com/intent/tweet?text={{ urlencode($book->title) }}&url={{ urlencode(url()->current()) }}" target="_blank" class="btn btn-sm btn-outline-info rounded-circle" style="width: 40px; height: 40px;">
-                    <i class="fab fa-twitter"></i>
-                </a>
-                <button onclick="navigator.clipboard.writeText('{{ url()->current() }}'); alert('Link berhasil disalin!');" class="btn btn-sm btn-outline-secondary rounded-circle" style="width: 40px; height: 40px;">
-                    <i class="fas fa-link"></i>
-                </button>
+<section class="py-12 bg-amber-50">
+    <div class="container mx-auto px-4">
+        <div class="bg-white rounded-3xl p-8 shadow-lg border border-amber-100">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-amber-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-share-alt text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800">Bagikan Buku Ini</p>
+                        <p class="text-sm text-gray-500">Rekomendasikan ke teman-temanmu!</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-3">
+                    <a href="https://wa.me/?text={{ urlencode($book->title . ' - Buku menarik di Litersmedia! ' . url()->current()) }}" target="_blank" class="share-btn whatsapp shadow-lg" title="Share via WhatsApp">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(url()->current()) }}" target="_blank" class="share-btn facebook shadow-lg" title="Share via Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="https://twitter.com/intent/tweet?text={{ urlencode($book->title . ' - Cek buku ini di Litersmedia!') }}&url={{ urlencode(url()->current()) }}" target="_blank" class="share-btn twitter shadow-lg" title="Share via Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <button onclick="copyLink()" class="share-btn copy shadow-lg" title="Salin Link" id="copyBtn">
+                        <i class="fas fa-link"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-</div>
+</section>
+@endsection
 
 @push('scripts')
 <script>
     function incrementQty() {
         const input = document.getElementById('quantity');
+        if (!input) return;
         const max = parseInt(input.getAttribute('max'));
         const current = parseInt(input.value);
         if (current < max) {
@@ -637,21 +734,26 @@
     
     function decrementQty() {
         const input = document.getElementById('quantity');
+        if (!input) return;
         const current = parseInt(input.value);
         if (current > 1) {
             input.value = current - 1;
         }
     }
     
-    // Smooth scroll for better UX
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            document.querySelector(this.getAttribute('href')).scrollIntoView({
-                behavior: 'smooth'
-            });
+    function copyLink() {
+        navigator.clipboard.writeText('{{ url()->current() }}').then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.innerHTML = '<i class="fas fa-check"></i>';
+            btn.classList.remove('copy');
+            btn.classList.add('bg-green-500');
+            
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-link"></i>';
+                btn.classList.remove('bg-green-500');
+                btn.classList.add('copy');
+            }, 2000);
         });
-    });
+    }
 </script>
 @endpush
-@endsection

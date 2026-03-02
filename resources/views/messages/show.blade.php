@@ -26,19 +26,26 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        color: var(--amber-700);
+        color: #6b7280;
         text-decoration: none;
         font-weight: 600;
-        padding: 0.75rem 1.5rem;
-        border-radius: 50px;
-        background: var(--amber-50);
+        padding: 0.5rem 0;
         transition: all 0.3s ease;
     }
     
     .back-link:hover {
-        background: var(--amber-100);
-        color: var(--amber-800);
-        transform: translateX(-5px);
+        color: var(--amber-600);
+        transform: translateX(-3px);
+    }
+    
+    .back-link i {
+        width: 32px;
+        height: 32px;
+        background: #f3f4f6;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
     
     .message-card {
@@ -243,6 +250,21 @@
         
         .timeline-dot {
             display: none;
+        }
+        
+        .message-hero {
+            border-radius: 16px;
+            padding: 1.25rem !important;
+        }
+        
+        .message-hero h2 {
+            font-size: 1.1rem;
+        }
+    }
+    
+    @media (max-width: 991px) {
+        .messages-detail-container {
+            padding-bottom: 20px;
         }
     }
 </style>

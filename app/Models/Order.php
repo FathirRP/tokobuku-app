@@ -25,6 +25,13 @@ class Order extends Model
     ];
 
     /**
+     * The attributes that should be cast.
+     */
+    protected $casts = [
+        'rated_at' => 'datetime',
+    ];
+
+    /**
      * Available shipping methods with their costs
      */
     public static function getShippingMethods()

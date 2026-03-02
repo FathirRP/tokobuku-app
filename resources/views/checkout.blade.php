@@ -3,225 +3,482 @@
 @section('title', 'Checkout')
 
 @section('content')
-<h1 class="page-title">
-    <i class="fas fa-credit-card me-2"></i>Checkout
-</h1>
+<style>
+    .checkout-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .checkout-header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin: 0;
+    }
+    .checkout-header .back-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6b7280;
+        margin-right: 1rem;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .checkout-header .back-btn:hover {
+        background: #e5e7eb;
+        color: #374151;
+    }
+    .checkout-section {
+        background: white;
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .section-title i {
+        color: var(--amber-500);
+        font-size: 1.1rem;
+    }
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+    .form-control, .form-select {
+        border-radius: 12px;
+        border: 1.5px solid #e5e7eb;
+        padding: 0.75rem 1rem;
+        font-size: 0.9375rem;
+        transition: all 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: var(--amber-500);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+    }
+    .form-control.is-invalid {
+        border-color: #ef4444;
+    }
+    textarea.form-control {
+        min-height: 100px;
+    }
+    .shipping-option {
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 2px solid #e5e7eb !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+    }
+    .shipping-option:hover {
+        border-color: var(--amber-400) !important;
+        background-color: #fffbeb;
+    }
+    .shipping-option.selected {
+        border-color: var(--amber-500) !important;
+        background-color: #fffbeb !important;
+    }
+    .shipping-option .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0;
+    }
+    .shipping-option .form-check-input:checked {
+        background-color: var(--amber-500);
+        border-color: var(--amber-500);
+    }
+    .shipping-badge {
+        background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+        color: white;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .order-item-card {
+        display: flex;
+        gap: 0.75rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .order-item-card:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .order-item-card:first-child {
+        padding-top: 0;
+    }
+    .order-item-img {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        flex-shrink: 0;
+    }
+    .order-item-placeholder {
+        width: 60px;
+        height: 80px;
+        border-radius: 8px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .order-item-details {
+        flex: 1;
+        min-width: 0;
+    }
+    .order-item-title {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .order-item-author {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-bottom: 0.5rem;
+    }
+    .order-item-price {
+        font-size: 0.85rem;
+        color: #374151;
+    }
+    .order-item-qty {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+    .order-item-subtotal {
+        font-weight: 700;
+        color: var(--amber-600);
+        font-size: 0.9rem;
+    }
+    .summary-section {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        border-radius: 16px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        position: sticky;
+        top: 80px;
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+    }
+    .summary-row.total {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 2px dashed var(--amber-300);
+        margin-bottom: 0;
+    }
+    .summary-row.total .label {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1f2937;
+    }
+    .summary-row.total .value {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--amber-600);
+    }
+    .btn-place-order {
+        background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+        color: white;
+        border: none;
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        transition: all 0.2s;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    .btn-place-order:hover {
+        background: linear-gradient(135deg, var(--amber-600), var(--amber-700));
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+    }
+    .info-alert {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        padding: 0.875rem;
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: #1e40af;
+    }
+    .info-alert i {
+        margin-right: 0.5rem;
+    }
+    .empty-checkout {
+        text-align: center;
+        padding: 3rem 1.5rem;
+    }
+    .empty-checkout-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+    }
+    .empty-checkout-icon i {
+        font-size: 2.5rem;
+        color: #9ca3af;
+    }
+    .empty-checkout h4 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+    .empty-checkout p {
+        color: #6b7280;
+        margin-bottom: 1.5rem;
+    }
+    .btn-browse {
+        background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .btn-browse:hover {
+        background: linear-gradient(135deg, var(--amber-600), var(--amber-700));
+        color: white;
+    }
+    
+    @media (min-width: 992px) {
+        .checkout-container {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .checkout-main {
+            order: 1;
+        }
+        .checkout-sidebar {
+            order: 2;
+        }
+    }
+    @media (max-width: 991px) {
+        .summary-section {
+            position: fixed;
+            bottom: 70px;
+            left: 0;
+            right: 0;
+            border-radius: 20px 20px 0 0;
+            padding: 1rem;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+        .checkout-main {
+            padding-bottom: 200px;
+        }
+    }
+</style>
+
+<div class="checkout-header">
+    <a href="{{ route('cart.index') }}" class="back-btn">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    <h1>Checkout</h1>
+</div>
 
 @if(session('cart') && count(session('cart')) > 0)
     <form action="{{ route('orders.store') }}" method="POST">
         @csrf
-        <div class="row">
-            <!-- Shipping Information -->
-            <div class="col-lg-8">
-                <div class="card mb-4">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">
-                            <i class="fas fa-shipping-fast me-2"></i>Shipping Information
-                        </h5>
+        <div class="checkout-container">
+            <div class="checkout-main">
+                <!-- Shipping Information -->
+                <div class="checkout-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-map-marker-alt"></i>
+                        Informasi Pengiriman
+                    </h5>
+                    <div class="mb-3">
+                        <label for="customer_name" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
+                        <input type="text" 
+                               class="form-control @error('customer_name') is-invalid @enderror" 
+                               id="customer_name" 
+                               name="customer_name" 
+                               value="{{ old('customer_name', auth()->user()->name) }}" 
+                               placeholder="Masukkan nama lengkap"
+                               required>
+                        @error('customer_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="customer_name" class="form-label">Full Name <span class="text-danger">*</span></label>
-                                <input type="text" 
-                                       class="form-control @error('customer_name') is-invalid @enderror" 
-                                       id="customer_name" 
-                                       name="customer_name" 
-                                       value="{{ old('customer_name', auth()->user()->name) }}" 
-                                       required>
-                                @error('customer_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label for="customer_phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
-                                <input type="tel" 
-                                       class="form-control @error('customer_phone') is-invalid @enderror" 
-                                       id="customer_phone" 
-                                       name="customer_phone" 
-                                       value="{{ old('customer_phone', auth()->user()->phone) }}" 
-                                       required>
-                                @error('customer_phone')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
+                    <div class="mb-3">
+                        <label for="customer_phone" class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
+                        <input type="tel" 
+                               class="form-control @error('customer_phone') is-invalid @enderror" 
+                               id="customer_phone" 
+                               name="customer_phone" 
+                               value="{{ old('customer_phone', auth()->user()->phone) }}" 
+                               placeholder="Contoh: 081234567890"
+                               required>
+                        @error('customer_phone')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                            <div class="col-12 mb-3">
-                                <label for="shipping_address" class="form-label">Shipping Address <span class="text-danger">*</span></label>
-                                <textarea class="form-control @error('shipping_address') is-invalid @enderror" 
-                                          id="shipping_address" 
-                                          name="shipping_address" 
-                                          rows="4" 
-                                          required>{{ old('shipping_address', auth()->user()->address) }}</textarea>
-                                @error('shipping_address')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <small class="text-muted">Please provide complete address including street, city, province, and postal code</small>
-                            </div>
-                        </div>
+                    <div>
+                        <label for="shipping_address" class="form-label">Alamat Pengiriman <span class="text-danger">*</span></label>
+                        <textarea class="form-control @error('shipping_address') is-invalid @enderror" 
+                                  id="shipping_address" 
+                                  name="shipping_address" 
+                                  placeholder="Masukkan alamat lengkap (jalan, kelurahan, kecamatan, kota, provinsi, kode pos)"
+                                  required>{{ old('shipping_address', auth()->user()->address) }}</textarea>
+                        @error('shipping_address')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
 
                 <!-- Shipping Method -->
-                <div class="card mb-4">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">
-                            <i class="fas fa-truck me-2"></i>Pilih Ekspedisi
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        @error('shipping_method')
-                            <div class="alert alert-danger">{{ $message }}</div>
-                        @enderror
-                        <div class="row">
-                            @foreach($shippingMethods as $key => $method)
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-check shipping-option p-3 border rounded {{ old('shipping_method') == $key ? 'border-primary bg-light' : '' }}" 
-                                         onclick="selectShipping('{{ $key }}', {{ $method['cost'] }})">
-                                        <input class="form-check-input" 
-                                               type="radio" 
-                                               name="shipping_method" 
-                                               id="shipping_{{ $key }}" 
-                                               value="{{ $key }}"
-                                               {{ old('shipping_method') == $key ? 'checked' : '' }}
-                                               required>
-                                        <label class="form-check-label w-100 cursor-pointer" for="shipping_{{ $key }}">
-                                            <div class="d-flex justify-content-between align-items-start">
-                                                <div>
-                                                    <strong>{{ $method['name'] }}</strong>
-                                                    <div class="text-muted small">
-                                                        <i class="fas fa-clock me-1"></i>{{ $method['estimate'] }}
-                                                    </div>
+                <div class="checkout-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-truck"></i>
+                        Pilih Ekspedisi
+                    </h5>
+                    @error('shipping_method')
+                        <div class="alert alert-danger mb-3" style="border-radius: 12px; font-size: 0.875rem;">{{ $message }}</div>
+                    @enderror
+                    <div class="row g-2">
+                        @foreach($shippingMethods as $key => $method)
+                            <div class="col-12">
+                                <div class="form-check shipping-option {{ old('shipping_method') == $key ? 'selected' : '' }}" 
+                                     onclick="selectShipping('{{ $key }}', {{ $method['cost'] }})">
+                                    <input class="form-check-input" 
+                                           type="radio" 
+                                           name="shipping_method" 
+                                           id="shipping_{{ $key }}" 
+                                           value="{{ $key }}"
+                                           {{ old('shipping_method') == $key ? 'checked' : '' }}
+                                           required>
+                                    <label class="form-check-label w-100 ms-2" for="shipping_{{ $key }}" style="cursor: pointer;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div style="font-weight: 600; color: #1f2937;">{{ $method['name'] }}</div>
+                                                <div style="font-size: 0.8rem; color: #6b7280;">
+                                                    <i class="fas fa-clock me-1"></i>{{ $method['estimate'] }}
                                                 </div>
-                                                <span class="badge bg-primary">Rp {{ number_format($method['cost'], 0, ',', '.') }}</span>
                                             </div>
-                                        </label>
-                                    </div>
+                                            <span class="shipping-badge">Rp {{ number_format($method['cost'], 0, ',', '.') }}</span>
+                                        </div>
+                                    </label>
                                 </div>
-                            @endforeach
-                        </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
                 <!-- Order Items -->
-                <div class="card">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">
-                            <i class="fas fa-shopping-bag me-2"></i>Order Items
-                        </h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Book</th>
-                                        <th>Price</th>
-                                        <th>Quantity</th>
-                                        <th>Subtotal</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @php $total = 0; @endphp
-                                    @foreach(session('cart') as $item)
-                                        @php $subtotal = $item['price'] * $item['quantity']; $total += $subtotal; @endphp
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    @if(isset($item['image']))
-                                                        <img src="{{ Storage::url($item['image']) }}" 
-                                                             alt="{{ $item['title'] }}" 
-                                                             class="me-3"
-                                                             style="width: 50px; height: 70px; object-fit: cover; border-radius: 4px;">
-                                                    @else
-                                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" 
-                                                             style="width: 50px; height: 70px; border-radius: 4px;">
-                                                            <i class="fas fa-book text-muted"></i>
-                                                        </div>
-                                                    @endif
-                                                    <div>
-                                                        <strong>{{ $item['title'] }}</strong>
-                                                        @if(isset($item['author']))
-                                                            <div class="text-muted small">by {{ $item['author'] }}</div>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>Rp {{ number_format($item['price'], 0, ',', '.') }}</td>
-                                            <td>{{ $item['quantity'] }}</td>
-                                            <td>
-                                                <strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
+                <div class="checkout-section">
+                    <h5 class="section-title">
+                        <i class="fas fa-shopping-bag"></i>
+                        Pesanan Anda
+                    </h5>
+                    @php $total = 0; @endphp
+                    @foreach(session('cart') as $item)
+                        @php $subtotal = $item['price'] * $item['quantity']; $total += $subtotal; @endphp
+                        <div class="order-item-card">
+                            @if(isset($item['image']))
+                                <img src="{{ Storage::url($item['image']) }}" alt="{{ $item['title'] }}" class="order-item-img">
+                            @else
+                                <div class="order-item-placeholder">
+                                    <i class="fas fa-book text-muted"></i>
+                                </div>
+                            @endif
+                            <div class="order-item-details">
+                                <div class="order-item-title">{{ $item['title'] }}</div>
+                                @if(isset($item['author']))
+                                    <div class="order-item-author">{{ $item['author'] }}</div>
+                                @endif
+                                <div class="d-flex justify-content-between align-items-center mt-auto">
+                                    <div>
+                                        <span class="order-item-price">Rp {{ number_format($item['price'], 0, ',', '.') }}</span>
+                                        <span class="order-item-qty">× {{ $item['quantity'] }}</span>
+                                    </div>
+                                    <span class="order-item-subtotal">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- Order Summary -->
-            <div class="col-lg-4">
-                <div class="card sticky-top" style="top: 20px;">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">Order Summary</h5>
+            <div class="checkout-sidebar">
+                <!-- Order Summary -->
+                <div class="summary-section">
+                    <h5 class="section-title" style="margin-bottom: 0.75rem;">
+                        <i class="fas fa-receipt"></i>
+                        Ringkasan Pesanan
+                    </h5>
+                    <div class="summary-row">
+                        <span class="text-muted">Subtotal</span>
+                        <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
                     </div>
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
-                            <span>Rp {{ number_format($total, 0, ',', '.') }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Shipping:</span>
-                            <span id="shipping-cost-display" class="text-muted">Pilih ekspedisi</span>
-                        </div>
-                        <hr>
-                        <div class="d-flex justify-content-between mb-4">
-                            <strong>Total:</strong>
-                            <strong class="text-primary fs-4" id="total-display">Rp {{ number_format($total, 0, ',', '.') }}</strong>
-                        </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Ongkir</span>
+                        <span id="shipping-cost-display" style="color: #9ca3af;">Pilih ekspedisi</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span class="label">Total</span>
+                        <span class="value" id="total-display">Rp {{ number_format($total, 0, ',', '.') }}</span>
+                    </div>
 
-                        <input type="hidden" id="subtotal-value" value="{{ $total }}">
+                    <input type="hidden" id="subtotal-value" value="{{ $total }}">
 
-                        <button type="submit" class="btn btn-amber w-100 mb-3">
-                            <i class="fas fa-check me-2"></i>Place Order
-                        </button>
+                    <button type="submit" class="btn-place-order">
+                        <i class="fas fa-check-circle"></i>
+                        Buat Pesanan
+                    </button>
 
-                        <a href="{{ route('cart.index') }}" class="btn btn-outline-secondary w-100">
-                            <i class="fas fa-arrow-left me-2"></i>Back to Cart
-                        </a>
-
-                        <div class="alert alert-info mt-3 mb-0">
-                            <small>
-                                <i class="fas fa-info-circle me-1"></i>
-                                After placing your order, you'll be redirected to upload payment proof.
-                            </small>
-                        </div>
+                    <div class="info-alert">
+                        <i class="fas fa-info-circle"></i>
+                        Setelah membuat pesanan, Anda akan diarahkan untuk upload bukti pembayaran.
                     </div>
                 </div>
             </div>
         </div>
     </form>
-
-<style>
-.shipping-option {
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.shipping-option:hover {
-    border-color: #0d6efd !important;
-    background-color: #f8f9fa;
-}
-.shipping-option.selected {
-    border-color: #0d6efd !important;
-    background-color: #e7f1ff !important;
-}
-.cursor-pointer {
-    cursor: pointer;
-}
-</style>
 
 <script>
 function selectShipping(key, cost) {
@@ -230,14 +487,14 @@ function selectShipping(key, cost) {
     
     // Update visual selection
     document.querySelectorAll('.shipping-option').forEach(el => {
-        el.classList.remove('selected', 'border-primary', 'bg-light');
+        el.classList.remove('selected');
     });
-    document.getElementById('shipping_' + key).closest('.shipping-option').classList.add('selected', 'border-primary', 'bg-light');
+    document.getElementById('shipping_' + key).closest('.shipping-option').classList.add('selected');
     
     // Update shipping cost display
     document.getElementById('shipping-cost-display').innerHTML = 'Rp ' + formatNumber(cost);
-    document.getElementById('shipping-cost-display').classList.remove('text-muted');
-    document.getElementById('shipping-cost-display').classList.add('fw-bold');
+    document.getElementById('shipping-cost-display').style.color = '#1f2937';
+    document.getElementById('shipping-cost-display').style.fontWeight = '600';
     
     // Update total
     const subtotal = parseInt(document.getElementById('subtotal-value').value);
@@ -253,22 +510,23 @@ function formatNumber(num) {
 document.addEventListener('DOMContentLoaded', function() {
     const checkedRadio = document.querySelector('input[name="shipping_method"]:checked');
     if (checkedRadio) {
-        const cost = parseInt(checkedRadio.closest('.shipping-option').querySelector('.badge').textContent.replace(/\D/g, ''));
+        const cost = parseInt(checkedRadio.closest('.shipping-option').querySelector('.shipping-badge').textContent.replace(/\D/g, ''));
         selectShipping(checkedRadio.value, cost);
     }
 });
 </script>
 @else
     <!-- Empty Cart -->
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
-            <h4 class="text-muted mb-3">Your Cart is Empty</h4>
-            <p class="text-muted mb-4">Add some books to your cart before checking out.</p>
-            <a href="{{ route('home') }}" class="btn btn-amber">
-                <i class="fas fa-book me-2"></i>Browse Books
-            </a>
+    <div class="checkout-section empty-checkout">
+        <div class="empty-checkout-icon">
+            <i class="fas fa-shopping-cart"></i>
         </div>
+        <h4>Keranjang Kosong</h4>
+        <p>Tambahkan beberapa buku ke keranjang sebelum checkout.</p>
+        <a href="{{ route('home') }}" class="btn-browse">
+            <i class="fas fa-book"></i>
+            Jelajahi Buku
+        </a>
     </div>
 @endif
 

@@ -29,7 +29,22 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+        
+        /* CSS Variables for book-detail */
+        :root {
+            --amber-50: #fffbeb;
+            --amber-100: #fef3c7;
+            --amber-200: #fde68a;
+            --amber-300: #fcd34d;
+            --amber-400: #fbbf24;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --amber-800: #92400e;
+            --amber-900: #78350f;
+        }
     </style>
+    @stack('styles')
 </head>
 <body class="bg-gradient-to-br from-amber-50 via-white to-amber-50">
     <!-- Navigation -->
@@ -54,42 +69,58 @@
                     </span>
                 </a>
                 
-                <div class="hidden md:flex items-center space-x-6">
-                    <a href="{{ route('home') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">Home</a>
-                    <a href="{{ route('about') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">About Us</a>
-                    <a href="{{ route('contact') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">Contact</a>
+                <div class="hidden md:flex items-center space-x-2">
+                    <!-- Navigation Links -->
+                    <a href="{{ route('home') }}" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-amber-800 hover:bg-amber-50 group">
+                        <span class="relative z-10">Home</span>
+                        <span class="absolute bottom-1 left-1/2 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-3/4 group-hover:left-[12.5%] rounded-full"></span>
+                    </a>
+                    <a href="{{ route('about') }}" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-amber-800 hover:bg-amber-50 group">
+                        <span class="relative z-10">About Us</span>
+                        <span class="absolute bottom-1 left-1/2 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-3/4 group-hover:left-[12.5%] rounded-full"></span>
+                    </a>
+                    <a href="{{ route('contact') }}" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-amber-800 hover:bg-amber-50 group">
+                        <span class="relative z-10">Contact</span>
+                        <span class="absolute bottom-1 left-1/2 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-3/4 group-hover:left-[12.5%] rounded-full"></span>
+                    </a>
                     
                     @auth
                         @if(auth()->user()->role === 'admin')
-                            <a href="{{ route('admin.dashboard') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">
-                                <i class="fas fa-cog mr-1"></i> Admin Panel
+                            <a href="{{ route('admin.dashboard') }}" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-amber-800 hover:bg-amber-50 group flex items-center gap-2">
+                                <i class="fas fa-cog text-amber-600 group-hover:rotate-90 transition-transform duration-300"></i>
+                                <span>Admin Panel</span>
                             </a>
                         @endif
-                        <a href="{{ route('orders.index') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">
-                            <i class="fas fa-shopping-bag mr-1"></i> Pesanan Saya
+                        <a href="{{ route('orders.index') }}" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-amber-800 hover:bg-amber-50 group flex items-center gap-2">
+                            <i class="fas fa-shopping-bag text-amber-600 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span>Pesanan Saya</span>
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" class="text-gray-700 hover:text-amber-800 font-medium transition">
-                                Logout
+                            <button type="submit" class="relative px-4 py-2 text-gray-700 font-medium transition-all duration-300 rounded-xl hover:text-red-600 hover:bg-red-50 group flex items-center gap-2">
+                                <i class="fas fa-sign-out-alt text-gray-400 group-hover:text-red-500 group-hover:translate-x-1 transition-all duration-300"></i>
+                                <span>Logout</span>
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="text-gray-700 hover:text-amber-800 font-medium transition">Login</a>
-                        <a href="{{ route('register') }}" class="bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded-lg font-medium transition">Register</a>
+                        <!-- Divider -->
+                        <div class="w-px h-6 bg-gray-200 mx-2"></div>
+                        
+                        <!-- Login Button -->
+                        <a href="{{ route('login') }}" class="group relative px-5 py-2.5 text-amber-800 font-semibold transition-all duration-300 rounded-xl border-2 border-amber-200 hover:border-amber-400 hover:bg-amber-50 flex items-center gap-2 overflow-hidden">
+                            <span class="absolute inset-0 bg-gradient-to-r from-amber-100 to-amber-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                            <i class="fas fa-sign-in-alt relative z-10 group-hover:translate-x-0.5 transition-transform duration-300"></i>
+                            <span class="relative z-10">Login</span>
+                        </a>
+                        
+                        <!-- Register Button -->
+                        <a href="{{ route('register') }}" class="group relative px-6 py-2.5 bg-gradient-to-r from-amber-600 via-amber-700 to-amber-800 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-amber-300/30 transform hover:-translate-y-0.5 flex items-center gap-2 overflow-hidden">
+                            <span class="absolute inset-0 bg-gradient-to-r from-amber-700 via-amber-800 to-amber-900 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></span>
+                            <i class="fas fa-user-plus relative z-10 group-hover:scale-110 transition-transform duration-300"></i>
+                            <span class="relative z-10">Register</span>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse border-2 border-white"></span>
+                        </a>
                     @endauth
-                    
-                    <a href="{{ route('cart.index') }}" class="relative text-gray-700 hover:text-amber-800 transition">
-                        <i class="fas fa-shopping-cart text-2xl"></i>
-                        @php
-                            $cartCount = session('cart') ? count(session('cart')) : 0;
-                        @endphp
-                        @if($cartCount > 0)
-                            <span class="absolute -top-2 -right-2 bg-amber-700 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
-                                {{ $cartCount }}
-                            </span>
-                        @endif
-                    </a>
                 </div>
 
                 <!-- Mobile Menu Button -->
@@ -99,27 +130,60 @@
             </div>
 
             <!-- Mobile Menu -->
-            <div id="mobileMenu" class="hidden md:hidden pb-4">
-                <a href="{{ route('home') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Home</a>
-                <a href="{{ route('about') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">About Us</a>
-                <a href="{{ route('contact') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Contact</a>
-                <a href="{{ route('cart.index') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">
-                    <i class="fas fa-shopping-cart mr-2"></i>Keranjang ({{ $cartCount }})
-                </a>
+            <div id="mobileMenu" class="hidden md:hidden pb-6 pt-2 border-t border-amber-100 mt-2">
+                <div class="space-y-1">
+                    <a href="{{ route('home') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                        <i class="fas fa-home text-amber-600 w-5"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="{{ route('about') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                        <i class="fas fa-info-circle text-amber-600 w-5"></i>
+                        <span>About Us</span>
+                    </a>
+                    <a href="{{ route('contact') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                        <i class="fas fa-envelope text-amber-600 w-5"></i>
+                        <span>Contact</span>
+                    </a>
+                </div>
+                
                 @auth
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Admin Panel</a>
-                    @endif
-                    <a href="{{ route('orders.index') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Pesanan Saya</a>
+                    <div class="border-t border-amber-100 my-3"></div>
+                    <div class="space-y-1">
+                        <a href="{{ route('cart.index') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                            <i class="fas fa-shopping-cart text-amber-600 w-5"></i>
+                            <span>Keranjang</span>
+                        </a>
+                        @if(auth()->user()->role === 'admin')
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                                <i class="fas fa-cog text-amber-600 w-5"></i>
+                                <span>Admin Panel</span>
+                            </a>
+                        @endif
+                        <a href="{{ route('orders.index') }}" class="flex items-center gap-3 py-3 px-4 text-gray-700 hover:text-amber-800 hover:bg-amber-50 font-medium rounded-xl transition-all duration-300">
+                            <i class="fas fa-shopping-bag text-amber-600 w-5"></i>
+                            <span>Pesanan Saya</span>
+                        </a>
+                    </div>
+                    <div class="border-t border-amber-100 my-3"></div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="block py-2 text-gray-700 hover:text-amber-800 font-medium w-full text-left">
-                            Logout
+                        <button type="submit" class="flex items-center gap-3 py-3 px-4 text-red-600 hover:bg-red-50 font-medium rounded-xl transition-all duration-300 w-full">
+                            <i class="fas fa-sign-out-alt w-5"></i>
+                            <span>Logout</span>
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Login</a>
-                    <a href="{{ route('register') }}" class="block py-2 text-gray-700 hover:text-amber-800 font-medium">Register</a>
+                    <div class="border-t border-amber-100 my-3"></div>
+                    <div class="flex gap-3 px-4">
+                        <a href="{{ route('login') }}" class="flex-1 flex items-center justify-center gap-2 py-3 text-amber-800 font-semibold border-2 border-amber-200 hover:border-amber-400 hover:bg-amber-50 rounded-xl transition-all duration-300">
+                            <i class="fas fa-sign-in-alt"></i>
+                            <span>Login</span>
+                        </a>
+                        <a href="{{ route('register') }}" class="flex-1 flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-amber-600 to-amber-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register</span>
+                        </a>
+                    </div>
                 @endauth
             </div>
         </div>
@@ -186,5 +250,6 @@
             document.getElementById('mobileMenu').classList.toggle('hidden');
         });
     </script>
+    @stack('scripts')
 </body>
 </html>

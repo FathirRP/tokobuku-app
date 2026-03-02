@@ -12,12 +12,12 @@ use App\Http\Controllers\Admin\BookController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\MessageController as AdminMessageController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\User\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/books', [HomeController::class, 'browse'])->name('books.index');
 Route::get('/books/{book:slug}', [HomeController::class, 'show'])->name('books.show');
 Route::get('/about', [ContactController::class, 'about'])->name('about');
 
@@ -59,6 +59,12 @@ Route::middleware(['auth'])->prefix('user')->name('user.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
+// Browse Books (Authenticated users with sidebar)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/books', [HomeController::class, 'browse'])->name('books.index');
+    Route::get('/books/{book:slug}/detail', [HomeController::class, 'showUser'])->name('books.show.user');
+});
+
 // Admin Routes - Protected by admin middleware
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Admin Dashboard
@@ -84,6 +90,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/messages/{message}', [AdminMessageController::class, 'show'])->name('messages.show');
     Route::post('/messages/{message}/reply', [AdminMessageController::class, 'reply'])->name('messages.reply');
     Route::delete('/messages/{message}', [AdminMessageController::class, 'destroy'])->name('messages.destroy');
+    
+    // Admin Profile
+    Route::get('/profile', [AdminProfileController::class, 'index'])->name('profile.index');
+    Route::patch('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
 require __DIR__.'/auth.php';
